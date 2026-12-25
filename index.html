@@ -4,161 +4,141 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Company Search — FileSure</title>
-<meta name="description" content="Find a company by its current name, old name or company number — even with spelling mistakes.">
+<meta name="description" content="Find an Indian company by current name, previous name or CIN.">
 <style>
 :root{
-  --ink:#192839; --body:#3d4a5c; --muted:#717171; --line:#e5e7eb; --bg:#fafafa;
-  --card:#fff; --brand:#a860b9; --brand-dark:#8a4a99; --brand-soft:#f6eef8;
-  --green:#157347; --green-bg:#e6f4ec; --amber:#9a6a00; --amber-bg:#fdf3d7;
-  --red:#b42318; --red-bg:#fdecea; --grey-bg:#f0f1f3; --radius:14px;
-  --shadow:0 2px 20px rgba(0,0,0,.05);
+  --ink:#152238; --text:#3f4b60; --muted:#5d6779; --line:#dce0e7; --bg:#f4f5f7; --surface:#fff;
+  --accent:#6f3587; --accent-soft:#f4edf7;
+  --ok:#126a43; --ok-bg:#e5f3ec; --warn:#855400; --warn-bg:#fcf1d8; --bad:#a3261b; --bad-bg:#fbe9e7;
+  --r:6px; --mono:ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--body);
-  font-family:"Geist","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.55}
-a{color:var(--brand-dark)}
-.wrap{max-width:980px;margin:0 auto;padding:0 20px 64px}
-header.top{border-bottom:1px solid var(--line);background:var(--card)}
-.top-in{max-width:980px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:14px}
-.logo{font-weight:800;letter-spacing:.14em;color:var(--brand);font-size:20px}
-.logo span{color:var(--ink);letter-spacing:0;font-weight:600;font-size:15px;border-left:1px solid var(--line);padding-left:14px;margin-left:2px}
-.hero{padding:44px 0 8px;text-align:center}
-.hero h1{margin:0 0 10px;color:var(--ink);font-size:clamp(28px,5vw,42px);line-height:1.15;letter-spacing:-.02em}
-.hero p{margin:0 auto;max-width:620px;color:var(--muted);font-size:17px}
-.searchbox{margin:28px auto 0;max-width:720px;background:var(--card);border:1px solid var(--line);
-  border-radius:18px;box-shadow:var(--shadow);padding:14px}
-.searchrow{display:flex;gap:10px}
-.searchrow .field{flex:1;position:relative}
-.searchrow input{width:100%;font:inherit;font-size:17px;color:var(--ink);padding:14px 42px 14px 46px;
-  border:1.5px solid var(--line);border-radius:12px;outline:none;background:#fff}
-.searchrow input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
-.searchrow .icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-.clearbtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--grey-bg);
-  width:30px;height:30px;border-radius:50%;cursor:pointer;color:var(--body);font-size:15px;display:none}
-.clearbtn.show{display:block}
-.filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
-.filters label{font-size:13px;color:var(--muted);font-weight:600}
-.filters select{font:inherit;font-size:14px;padding:9px 10px;border:1.5px solid var(--line);
-  border-radius:10px;background:#fff;color:var(--ink);max-width:100%}
-.filters select:focus{border-color:var(--brand);outline:none}
-.linkbtn{border:0;background:none;color:var(--brand-dark);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:6px 2px}
-.hint{margin:14px auto 0;max-width:720px;text-align:center;color:var(--muted);font-size:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;
-  font:inherit;font-size:14px;cursor:pointer;color:var(--body)}
-.chip:hover{border-color:var(--brand);color:var(--brand-dark);background:var(--brand-soft)}
-.meta{max-width:720px;margin:30px auto 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
-.meta strong{color:var(--ink)}
-.results{max-width:720px;margin:0 auto;display:grid;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-  padding:18px 20px;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;font:inherit}
-.card:hover{border-color:#d9c2e2}
-.card:focus-visible{outline:3px solid var(--brand-soft);outline-offset:2px}
-.card h2{margin:0 0 4px;font-size:18px;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
-.card .old{color:var(--muted);font-size:14px;margin:0 0 8px}
-.card .old b{color:var(--body);font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);align-items:center}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.02em}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
-.badge.active{background:var(--green-bg);color:var(--green)}
-.badge.struck,.badge.dissolved{background:var(--red-bg);color:var(--red)}
-.badge.other{background:var(--amber-bg);color:var(--amber)}
-.match{margin-left:auto;background:var(--brand-soft);color:var(--brand-dark)}
-.empty{max-width:720px;margin:26px auto;background:var(--card);border:1px dashed #d5d9e0;
-  border-radius:var(--radius);padding:30px 26px;text-align:center}
-.empty h2{margin:0 0 8px;color:var(--ink);font-size:20px}
-.empty p{margin:0 auto 8px;max-width:520px;color:var(--muted)}
-.empty ul{text-align:left;max-width:440px;margin:14px auto;color:var(--body);padding-left:20px}
-.empty li{margin:6px 0}
-dialog{border:0;border-radius:18px;padding:0;max-width:min(640px,calc(100vw - 32px));width:100%;
-  box-shadow:0 24px 60px rgba(0,0,0,.22);color:var(--body)}
-dialog::backdrop{background:rgba(25,40,57,.45)}
-.detail{padding:26px 28px 28px;max-height:85vh;overflow:auto}
-.detail h2{margin:0 40px 4px 0;color:var(--ink);font-size:24px;line-height:1.25;overflow-wrap:anywhere}
-.detail .sub{color:var(--muted);margin:0 0 16px}
-.close{position:absolute;top:14px;right:14px;border:0;background:var(--grey-bg);width:34px;height:34px;
-  border-radius:50%;font-size:16px;cursor:pointer;color:var(--body)}
-dl{display:grid;grid-template-columns:170px 1fr;gap:10px 18px;margin:18px 0}
-dt{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
-dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
-.similar{border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
-.similar h3{margin:0 0 10px;color:var(--ink);font-size:16px}
-.similar button{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);
-  border-radius:10px;padding:11px 14px;margin:0 0 8px;font:inherit;cursor:pointer;color:var(--body)}
-.similar button:hover{border-color:var(--brand)}
-.similar b{color:var(--ink)}
-footer{max-width:720px;margin:44px auto 0;text-align:center;color:var(--muted);font-size:13px}
-.drop{outline:3px dashed var(--brand);outline-offset:-8px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{color:var(--ink);margin:0;line-height:1.3;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:640px){
-  .hero{padding-top:30px}
-  .searchrow input{font-size:16px;padding:13px 40px 13px 42px}
-  .filters select{flex:1;min-width:140px}
-  dl{grid-template-columns:1fr;gap:2px 0}
-  dt{padding-top:10px}
-  .match{margin-left:0}
-  .detail{padding:22px 20px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{background:var(--ink);color:#fff}
+header .wrap{display:flex;gap:12px;align-items:center;height:52px}
+header b{letter-spacing:.08em;font-size:16px}
+header span{border-left:1px solid #4a566d;padding-left:12px;color:#c9d0dc}
+.top{background:var(--surface);border-bottom:1px solid var(--line);padding:32px 0}
+.top h1{font-size:26px;font-weight:600}
+.intro p{margin:4px 0 18px;color:var(--muted);font-size:15px}
+.searching .top{padding:14px 0}
+.searching .intro,.searching .examples{display:none}
+.field{display:flex;align-items:center;max-width:760px;border:1.5px solid #9aa3b5;border-radius:var(--r);background:var(--surface)}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field svg{margin-left:14px;flex:none}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;padding:14px 12px;font-size:16px;color:var(--ink)}
+.field input::-webkit-search-cancel-button{display:none}
+.field button{border:0;background:none;color:var(--accent);font-weight:600;padding:0 14px;height:48px}
+.note{margin:8px 0 0;color:var(--muted);font-size:13px}
+.examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:7px 12px;min-height:36px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;padding-top:20px;padding-bottom:40px;align-items:start}
+.filters label{display:block;font-weight:600;color:var(--ink);margin-bottom:4px}
+.filters select{width:100%;padding:9px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:14px}
+#toggle{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:36px;margin-bottom:8px}
+.bar h2{font-size:14px;font-weight:600;margin-right:auto}
+.pill{min-height:30px;padding:3px 10px;border:1px solid #cdb6d8;background:var(--accent-soft);color:var(--accent);border-radius:var(--r)}
+.list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:4px 20px;padding:14px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row:hover{background:#faf8fb}
+.row h3{font-size:16px;font-weight:600}
+.row h3 button{border:0;background:none;padding:0;color:inherit;font-weight:inherit;text-align:left}
+.row h3 button::after{content:"";position:absolute;inset:0}
+.old{color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.tag{font-size:12px;font-weight:500;padding:1px 8px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+.tag.exact{border-color:var(--ink);color:var(--ink)}
+.tag.fuzzy{border:1px dashed var(--warn);color:var(--warn)}
+.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.st.ok{background:var(--ok-bg);color:var(--ok)}.st.bad{background:var(--bad-bg);color:var(--bad)}
+.cin{font-family:var(--mono);font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.facts{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.same{font-size:12px;color:var(--warn);font-weight:500}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.panel p{margin:6px 0 12px;max-width:60ch}
+.skel{height:76px;border-top:1px solid var(--line);background:linear-gradient(#e8eaef,#e8eaef) 16px 20px/45% 13px no-repeat,linear-gradient(#eef0f3,#eef0f3) 16px 46px/30% 10px no-repeat}
+dialog{border:0;border-radius:8px;padding:0;width:min(860px,calc(100vw - 24px));max-height:90vh;color:var(--text);box-shadow:0 20px 50px rgba(21,34,56,.3)}
+dialog::backdrop{background:rgba(21,34,56,.5)}
+.dhead{display:flex;gap:12px;align-items:flex-start;padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
+.dhead h2{font-size:20px;flex:1}#d-name:focus{outline:none}
+.dbody{padding:16px 20px 24px}
+dl{display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px 16px;margin:0 0 20px}
+dt{color:var(--muted)}dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin:10px 0 20px;text-align:left}
+th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted)}
+tr.current td{background:var(--accent-soft)}
+td button{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-align:left;text-decoration:underline}
+footer{color:var(--muted);font-size:12px;padding-bottom:24px}
+.drop{outline:3px dashed var(--accent);outline-offset:-8px}
+@media (max-width:760px){
+  .wrap{padding:0 14px}
+  .top{padding:20px 0}.searching .top{padding:10px 0}
+  .top h1{font-size:21px}
+  main{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:10px}
+  #toggle{display:block;min-height:44px;justify-self:start}
+  .filters:not(.open) .panelf{display:none}
+  .btn,.pill,.filters select{min-height:44px}
+  .row{grid-template-columns:minmax(0,1fr);padding:12px}
+  .facts{flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}
+  thead{display:none}
+  tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+  td{display:block;border:0;padding:1px 8px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in">
-  <div class="logo">FILESURE <span>Company Search</span></div>
-</div></header>
+<header><div class="wrap"><b>FILESURE</b><span>Company Search</span></div></header>
+
+<div class="top" role="search"><div class="wrap">
+  <div class="intro">
+    <h1>Search company records</h1>
+    <p>Enter a current name, a previous name or a CIN. Small spelling mistakes are fine.</p>
+  </div>
+  <label class="sr" for="q">Company name, previous name or CIN</label>
+  <div class="field">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Company name or CIN" autocomplete="off" spellcheck="false" maxlength="120">
+    <button id="clear" type="button" hidden>Clear</button>
+  </div>
+  <p class="note" id="limit" hidden>Search is limited to 120 characters.</p>
+  <div class="examples" id="examples"></div>
+</div></div>
 
 <main class="wrap">
-  <section class="hero">
-    <h1>Find any company,<br>even if the name is spelt wrong.</h1>
-    <p>Search by current name, old name, or company number (CIN).
-       We tolerate spelling mistakes and show you enough detail to tell
-       two similar companies apart.</p>
+  <aside class="filters" id="filters">
+    <button class="btn" id="toggle" type="button" aria-expanded="false" aria-controls="panelf">Filters</button>
+    <div class="panelf" id="panelf">
+      <label for="state">State</label><select id="state"></select>
+      <label for="status">Status</label><select id="status"></select>
+    </div>
+  </aside>
+  <section aria-label="Results">
+    <div class="bar"><h2 id="count" aria-live="polite">Loading companies…</h2><span id="pills"></span></div>
+    <div id="out"><div class="list" aria-hidden="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
   </section>
-
-  <div class="searchbox" id="searchbox">
-    <div class="searchrow">
-      <div class="field">
-        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <label class="sr" for="q">Search by company name, old name, or company number</label>
-        <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
-               placeholder="Try a name, an old name, or a CIN…" maxlength="120">
-        <button class="clearbtn" id="clear" aria-label="Clear search">✕</button>
-      </div>
-    </div>
-    <div class="filters">
-      <label for="state">State</label>
-      <select id="state"><option value="">All states</option></select>
-      <label for="status">Status</label>
-      <select id="status"><option value="">All statuses</option></select>
-      <button class="linkbtn" id="reset" hidden>Reset filters</button>
-    </div>
-  </div>
-
-  <p class="hint" id="hint">Loading companies…</p>
-  <div class="chips" id="examples" aria-label="Example searches"></div>
-
-  <div class="meta" id="meta" hidden></div>
-  <div class="results" id="results"></div>
-  <div id="empty"></div>
-
-  <footer>
-    <p id="source">Dataset: 600 companies supplied with the FileSure project brief.</p>
-    <p>Tip: you can also drop a replacement CSV anywhere on this page to search a different list.</p>
-  </footer>
 </main>
+<footer class="wrap" id="source">Fictional dataset supplied with the FileSure project brief. You can drop another CSV on this page; it stays in your browser.</footer>
 
-<dialog id="detail" aria-labelledby="d-name">
-  <button class="close" id="d-close" aria-label="Close">✕</button>
-  <div class="detail" id="d-body"></div>
-</dialog>
+<dialog id="detail" aria-labelledby="d-name"></dialog>
 
 <script src="search.js"></script>
 <script>
 (function () {
   'use strict';
-  var records = [], els = {};
-  ['q','clear','state','status','reset','hint','examples','meta','results','empty','source','detail','d-body','d-close','searchbox']
+  var CS = window.CompanySearch, records = [], same = {}, els = {};
+  ['q','clear','limit','examples','filters','toggle','state','status','count','pills','out','source','detail']
     .forEach(function (id) { els[id] = document.getElementById(id); });
 
   function esc(s) {
@@ -166,170 +146,178 @@ footer{max-width:720px;margin:44px auto 0;text-align:center;color:var(--muted);f
       return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
     });
   }
-  function statusClass(s) {
-    var v = (s || '').toLowerCase();
-    if (v.indexOf('active') !== -1) return 'active';
-    if (v.indexOf('struck') !== -1) return 'struck';
-    if (v.indexOf('dissolv') !== -1 || v.indexOf('liquid') !== -1) return 'dissolved';
-    return 'other';
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function nameKey(n) { return CS.normalize(n).replace(/\bpvt\b/g, 'private').replace(/\bltd\b/g, 'limited'); }
+  function date(v) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || '');
+    return m ? +m[3] + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m[2] - 1] + ' ' + m[1] : v || '';
   }
-  function fillFacet(select, values, allLabel) {
-    select.innerHTML = '<option value="">' + allLabel + '</option>' + values.map(function (f) {
-      return '<option value="' + esc(f.value) + '">' + esc(f.value) + ' (' + f.count + ')</option>';
-    }).join('');
-  }
-  function setData(list, label) {
-    records = list;
-    fillFacet(els.state, CompanySearch.facet(records, 'state'), 'All states');
-    fillFacet(els.status, CompanySearch.facet(records, 'status'), 'All statuses');
-    els.hint.textContent = records.length + ' companies loaded. Start typing — results update as you type.';
-    if (label) els.source.textContent = label;
-    var picks = [];
-    records.forEach(function (r) {
-      if (picks.length < 3 && r.oldName && picks.indexOf(r.oldName) === -1) picks.push(r.oldName);
-    });
-    if (records[0]) picks.unshift(records[0].name);
-    els.examples.innerHTML = picks.slice(0, 4).map(function (p) {
-      return '<button class="chip" data-q="' + esc(p) + '">' + esc(p) + '</button>';
-    }).join('');
-    run();
+  function money(v) { return v && !isNaN(v) ? '₹' + Number(v).toLocaleString('en-IN') : v || ''; }
+  function badge(s) {
+    var c = /^active/i.test(s) ? ' ok' : /strike|struck|liquid|dissol/i.test(s) ? ' bad' : '';
+    return s ? '<span class="st' + c + '">' + esc(s) + '</span>' : '';
   }
 
-  function card(item) {
-    var r = item.record;
-    return '<button class="card" data-id="' + r._id + '">' +
-      '<h2>' + esc(r.name) + '</h2>' +
-      (r.oldName ? '<p class="old">Formerly <b>' + esc(r.oldName) + '</b></p>' : '') +
-      '<div class="row">' +
-        (r.status ? '<span class="badge ' + statusClass(r.status) + '">' + esc(r.status) + '</span>' : '') +
-        (r.state ? '<span>' + esc(r.state) + '</span>' : '') +
-        (r.cin ? '<span class="mono">' + esc(r.cin) + '</span>' : '') +
-        (r.incorporated ? '<span>Inc. ' + esc(r.incorporated.slice(0,4)) + '</span>' : '') +
-        (r.capital ? '<span>₹' + Number(r.capital).toLocaleString('en-IN') + ' paid-up</span>' : '') +
-        '<span class="badge match">Matched: ' + esc(item.reason) + '</span>' +
-      '</div></button>';
+  function row(item) {
+    var r = item.record, n = same[nameKey(r.name)] - 1;
+    var kind = /spelling|some words/i.test(item.reason) ? ' fuzzy' : /^(exact|cin)/i.test(item.reason) ? ' exact' : '';
+    return '<li class="row"><div><h3><button type="button" data-id="' + r._id + '">' + esc(r.name) + '</button></h3>' +
+      (r.oldName ? '<div class="old">Formerly ' + esc(r.oldName) + '</div>' : '') +
+      '<div class="tags"><span class="tag' + kind + '"><span class="sr">Matched by: </span>' + esc(item.reason) + '</span>' +
+      (n > 0 ? '<span class="same">' + plural(n, 'other company has', 'other companies have') + ' this name</span>' : '') +
+      '</div></div><div class="facts"><span class="cin">' + esc(r.cin) + '</span><span>' +
+      badge(r.status) + ' ' + esc(r.state) + '</span><span>' +
+      (r.incorporated ? 'Incorporated ' + esc(date(r.incorporated)) : '') + '</span></div></li>';
+  }
+
+  function panel(title, text, action) {
+    return '<div class="panel"><h3>' + title + '</h3><p>' + text + '</p>' + (action || '') + '</div>';
   }
 
   function run() {
-    var q = els.q.value.trim();
-    var filters = { state: els.state.value, status: els.status.value };
-    els.clear.classList.toggle('show', !!q);
-    els.reset.hidden = !(filters.state || filters.status);
+    var q = els.q.value.trim(), f = { state: els.state.value, status: els.status.value };
+    els.clear.hidden = !els.q.value;
+    els.limit.hidden = els.q.value.length < 120;
+    document.body.classList.toggle('searching', !!q);
+    var active = [f.state, f.status].filter(Boolean).length;
+    els.toggle.textContent = 'Filters' + (active ? ' (' + active + ')' : '');
+    els.pills.innerHTML = ['state', 'status'].filter(function (k) { return f[k]; }).map(function (k) {
+      return '<button type="button" class="pill" data-clear="' + k + '" aria-label="Remove ' + k + ' filter ' + esc(f[k]) + '">' + esc(f[k]) + ' ✕</button> ';
+    }).join('') + (active > 1 ? '<button type="button" class="pill" data-clear="all">Reset all</button>' : '');
     if (!records.length) return;
+
+    var out = CS.search(records, q, f);
     if (!q) {
-      els.meta.hidden = true; els.results.innerHTML = ''; els.empty.innerHTML = '';
-      els.hint.hidden = false; els.examples.hidden = false;
+      // no query: filters alone browse the list
+      if (!active) {
+        els.count.textContent = records.length + ' companies';
+        els.out.innerHTML = panel('Start with a name or CIN', 'You can type part of a name or part of a CIN. Choosing a state or status lists the companies in it.');
+        return;
+      }
+      var pool = records.filter(function (r) { return (!f.state || r.state === f.state) && (!f.status || r.status === f.status); })
+        .sort(function (a, b) { return a.name.localeCompare(b.name); });
+      out = { total: pool.length, results: pool.slice(0, 50).map(function (r) { return { record: r, reason: 'Filter match' }; }) };
+    }
+    if (out.results.length) {
+      els.count.textContent = plural(out.total, q ? 'match' : 'company', q ? 'matches' : 'companies') +
+        (out.total > out.results.length ? ', showing first ' + out.results.length : '');
+      els.out.innerHTML = '<ul class="list">' + out.results.map(row).join('') + '</ul>';
       return;
     }
-    els.hint.hidden = true; els.examples.hidden = true;
-    var out = CompanySearch.search(records, q, filters);
-    if (!out.results.length) {
-      els.meta.hidden = true; els.results.innerHTML = '';
-      var unfiltered = (filters.state || filters.status)
-        ? CompanySearch.search(records, q, {}).total : 0;
-      els.empty.innerHTML = '<div class="empty" role="status">' +
-        '<h2>No company matches “' + esc(q.slice(0, 60)) + (q.length > 60 ? '…' : '') + '”</h2>' +
-        (unfiltered
-          ? '<p>But ' + unfiltered + ' match' + (unfiltered === 1 ? '' : 'es') +
-            ' without your filters. <button class="linkbtn" id="clear-filters">Clear filters and show them</button></p>'
-          : '<p>Nothing in the list is close to that spelling. A few things worth trying:</p>' +
-            '<ul><li>Check the spelling, or search only the first word of the name.</li>' +
-            '<li>Try the company’s <b>old name</b> if it was renamed.</li>' +
-            '<li>Paste the <b>company number (CIN)</b> — even part of it works.</li>' +
-            '<li>Remove words like “Private Limited” and search the distinctive part.</li></ul>') +
-        '</div>';
-      var cf = document.getElementById('clear-filters');
-      if (cf) cf.addEventListener('click', function () {
-        els.state.value = ''; els.status.value = ''; run();
-      });
-      return;
-    }
-    els.empty.innerHTML = '';
-    els.meta.hidden = false;
-    els.meta.innerHTML = '<span><strong>' + out.total + '</strong> match' + (out.total === 1 ? '' : 'es') +
-      ' for “' + esc(q.slice(0, 60)) + '”</span>' +
-      (out.total > out.results.length ? '<span>Showing closest ' + out.results.length + ' — add a word or filter to narrow down.</span>'
-                                      : '<span>Tap a company for full details.</span>');
-    els.results.innerHTML = out.results.map(card).join('');
+    var hiddenCount = active && q ? CS.search(records, q, {}).total : 0;
+    var short = out.kind === 'generic' || out.kind === 'short';
+    els.count.textContent = 'No results';
+    els.out.innerHTML = hiddenCount
+      ? panel('Your filters hide ' + plural(hiddenCount, 'match', 'matches'), 'No company matching this search has the selected state or status.', '<button type="button" class="btn" data-clear="all">Remove filters</button>')
+      : short ? panel('Add more of the company name', out.kind === 'short' ? 'Type at least two characters.' : '“Private Limited” and “India” appear in too many names. Add the distinctive part.')
+      : out.kind === 'cin' ? panel('No company has this CIN', 'Check each character, or search by company name. A different number is never shown as a match.')
+      : panel(q ? 'No company matches “' + esc(q.slice(0, 60)) + (q.length > 60 ? '…' : '') + '”' : 'No companies with these filters',
+          q ? 'Check the spelling, search only the most distinctive word, try a previous name, or enter the CIN.' : 'Remove a filter to see more.');
   }
 
-  function openDetail(id) {
+  function open(id) {
     var r = records.filter(function (x) { return x._id === id; })[0];
     if (!r) return;
-    var rows = [
-      ['Company number (CIN)', r.cin, true], ['Status', r.status], ['State', r.state],
-      ['Old name', r.oldName], ['Company type', r.type], ['Incorporated', r.incorporated],
-      ['ROC', r.roc], ['City', r.city], ['Registered address', r.address],
-      ['Activity', r.activity], ['Capital', r.capital]
-    ].filter(function (x) { return x[1]; });
-    var known = {};
-    rows.forEach(function (x) { known[x[1]] = 1; });
-    Object.keys(r._raw).forEach(function (k) {
-      if (r._raw[k] && !known[r._raw[k]] && r._raw[k] !== r.name)
-        rows.push([k, r._raw[k]]);
-    });
-    var sim = CompanySearch.similar(records, r, 4);
-    els['d-body'].innerHTML =
-      '<h2 id="d-name">' + esc(r.name) + '</h2>' +
-      '<p class="sub">' + (r.status ? '<span class="badge ' + statusClass(r.status) + '">' + esc(r.status) + '</span> ' : '') +
-        esc([r.state, r.type].filter(Boolean).join(' · ')) + '</p>' +
-      '<dl>' + rows.map(function (x) {
-        return '<dt>' + esc(x[0]) + '</dt><dd' + (x[2] ? ' class="mono"' : '') + '>' + esc(x[1]) + '</dd>';
-      }).join('') + '</dl>' +
-      (sim.length ? '<div class="similar"><h3>Similar companies — check you have the right one</h3>' +
-        sim.map(function (s) {
-          var o = s.record;
-          return '<button data-id="' + o._id + '"><b>' + esc(o.name) + '</b><br>' +
-            esc([o.status, o.state].filter(Boolean).join(' · ')) +
-            (o.cin ? ' · <span class="mono">' + esc(o.cin) + '</span>' : '') + '</button>';
-        }).join('') + '</div>' : '');
+    var shown = [r.name, r.cin, r.status, r.state, r.oldName, r.type, r.incorporated, r.roc, r.city, r.address, r.activity, r.capital];
+    var rows = [['CIN', r.cin], ['Previous name', r.oldName], ['Status', r.status], ['State', r.state],
+      ['Incorporated', date(r.incorporated)], ['Paid-up capital', money(r.capital)], ['Company type', r.type],
+      ['ROC', r.roc], ['City', r.city], ['Registered address', r.address], ['Activity', r.activity]]
+      .concat(Object.keys(r._raw).filter(function (k) { return shown.indexOf(r._raw[k]) === -1; })
+        .map(function (k) { return [k, r._raw[k]]; }))
+      .filter(function (x) { return x[1]; });
+    var sim = CS.similar(records, r, 4);
+    function table(title, list, current) {
+      if (!list.length) return '';
+      return '<h3>' + title + '</h3><table><thead><tr><th>Company</th><th>CIN</th><th>Status</th><th>State</th><th>Incorporated</th></tr></thead><tbody>' +
+        (current ? [{ record: r }] : []).concat(list).map(function (s) {
+          var o = s.record, me = o === r;
+          return '<tr' + (me ? ' class="current"' : '') + '><td>' +
+            (me ? '<b>' + esc(o.name) + '</b> (viewing)' : '<button type="button" data-id="' + o._id + '">' + esc(o.name) + '</button>') +
+            (o.oldName ? '<div class="old">Formerly ' + esc(o.oldName) + '</div>' : '') +
+            '</td><td class="cin">' + esc(o.cin) + '</td><td>' + badge(o.status) + '</td><td>' + esc(o.state) +
+            '</td><td>' + esc(date(o.incorporated)) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    els.detail.innerHTML = '<div class="dhead"><h2 id="d-name" tabindex="-1">' + esc(r.name) + '</h2><button type="button" class="btn" data-close>Close</button></div><div class="dbody"><dl>' +
+      rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd' + (x[0] === 'CIN' ? ' class="cin"' : '') + '>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
+      table('Check you have the right company', sim.filter(function (s) { return s.namesake; }), true) +
+      table('Other similar names', sim.filter(function (s) { return !s.namesake; })) + '</div>';
     if (!els.detail.open) els.detail.showModal();
-    els['d-body'].scrollTop = 0;
+    els.detail.scrollTop = 0;
+    document.getElementById('d-name').focus();
+  }
+
+  function facet(key, label) {
+    els[key].innerHTML = '<option value="">' + label + '</option>' + CS.facet(records, key).map(function (o) {
+      return '<option value="' + esc(o.value) + '">' + esc(o.value) + ' (' + o.count + ')</option>';
+    }).join('');
+  }
+  function setData(list) {
+    if (!list.length) throw new Error('no companies');
+    records = list; same = {};
+    records.forEach(function (r) { var k = nameKey(r.name); same[k] = (same[k] || 0) + 1; });
+    facet('state', 'All states'); facet('status', 'All statuses');
+    var old = records.filter(function (r) { return r.oldName; })[0];
+    els.examples.innerHTML = '<span>Try</span>' + [records[0].name, old && old.oldName, records[1] && records[1].cin].filter(Boolean)
+      .map(function (p) { return '<button type="button" class="btn" data-q="' + esc(p) + '">' + esc(p) + '</button>'; }).join('');
+    run();
+  }
+  function fail(text) {
+    els.count.textContent = 'Company list unavailable';
+    els.out.innerHTML = '<div role="alert">' + panel('The company list did not load', text, '<button type="button" class="btn" data-retry>Try again</button>') + '</div>';
+  }
+  function load() {
+    els.count.textContent = 'Loading companies…';
+    fetch('companies.csv')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { setData(CS.parseCSV(t)); })
+      .catch(function () { fail('Check your connection and try again. You can also drop a company CSV on this page.'); });
   }
 
   var timer;
   els.q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 90); });
   els.state.addEventListener('change', run);
   els.status.addEventListener('change', run);
-  els.clear.addEventListener('click', function () { els.q.value = ''; els.q.focus(); run(); });
-  els.reset.addEventListener('click', function () { els.state.value = ''; els.status.value = ''; run(); });
-  els.examples.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-q]'); if (!b) return;
-    els.q.value = b.getAttribute('data-q'); run();
+  els.clear.addEventListener('click', function () { els.q.value = ''; run(); els.q.focus(); });
+  els.toggle.addEventListener('click', function () {
+    els.toggle.setAttribute('aria-expanded', els.filters.classList.toggle('open'));
   });
-  els.results.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-id]'); if (b) openDetail(+b.getAttribute('data-id'));
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-id],[data-q],[data-clear],[data-retry],[data-close]');
+    if (e.target === els.detail) return els.detail.close();
+    if (!t) return;
+    if (t.hasAttribute('data-id')) open(+t.dataset.id);
+    else if (t.hasAttribute('data-q')) { els.q.value = t.dataset.q; run(); els.q.focus(); }
+    else if (t.hasAttribute('data-clear')) {
+      var k = t.dataset.clear;
+      if (k !== 'state') els.status.value = k === 'all' || k === 'status' ? '' : els.status.value;
+      if (k !== 'status') els.state.value = '';
+      run(); els.q.focus();
+    } else if (t.hasAttribute('data-retry')) load();
+    else els.detail.close();
   });
-  els['d-body'].addEventListener('click', function (e) {
-    var b = e.target.closest('[data-id]'); if (b) openDetail(+b.getAttribute('data-id'));
-  });
-  els['d-close'].addEventListener('click', function () { els.detail.close(); });
-  els.detail.addEventListener('click', function (e) { if (e.target === els.detail) els.detail.close(); });
+  // Keyboard: "/" focuses search, arrows move through results, Escape clears the search.
   document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && document.activeElement !== els.q && !els.detail.open) {
-      e.preventDefault(); els.q.focus();
-    }
+    if (els.detail.open) return;
+    var items = Array.prototype.slice.call(els.out.querySelectorAll('h3 button')), at = items.indexOf(document.activeElement);
+    var inSearch = document.activeElement === els.q;
+    if (e.key === '/' && !inSearch) { e.preventDefault(); els.q.focus(); }
+    else if (e.key === 'Escape' && inSearch && els.q.value) { e.preventDefault(); els.q.value = ''; run(); }
+    else if (e.key === 'ArrowDown' && (inSearch || at >= 0) && items[at + 1]) { e.preventDefault(); items[at + 1].focus(); }
+    else if (e.key === 'ArrowUp' && at >= 0) { e.preventDefault(); (items[at - 1] || els.q).focus(); }
   });
-
   ['dragover', 'dragleave', 'drop'].forEach(function (ev) {
     document.addEventListener(ev, function (e) {
       e.preventDefault();
       document.body.classList.toggle('drop', ev === 'dragover');
-      if (ev === 'drop' && e.dataTransfer.files.length) {
-        e.dataTransfer.files[0].text().then(function (text) {
-          setData(CompanySearch.parseCSV(text),
-            'Dataset: ' + e.dataTransfer.files[0].name + ' (loaded in your browser, nothing uploaded).');
-        });
-      }
+      var file = ev === 'drop' && e.dataTransfer.files[0];
+      if (file) file.text().then(function (t) {
+        setData(CS.parseCSV(t));
+        els.source.textContent = 'Dataset: ' + file.name + ' (loaded in your browser, nothing uploaded).';
+      }).catch(function () { fail('That file has no readable company rows.'); });
     });
   });
-
-  fetch('companies.csv')
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(function (text) { setData(CompanySearch.parseCSV(text)); els.q.focus(); })
-    .catch(function () {
-      els.hint.textContent = 'Could not load companies.csv — drop the CSV file anywhere on this page instead.';
-    });
+  load();
 })();
 </script>
 </body>

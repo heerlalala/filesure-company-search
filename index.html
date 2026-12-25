@@ -167,7 +167,8 @@ footer{color:var(--muted);font-size:12px;padding-bottom:24px}
       (n > 0 ? '<span class="same">' + plural(n, 'other company has', 'other companies have') + ' this name</span>' : '') +
       '</div></div><div class="facts"><span class="cin">' + esc(r.cin) + '</span><span>' +
       badge(r.status) + ' ' + esc(r.state) + '</span><span>' +
-      (r.incorporated ? 'Incorporated ' + esc(date(r.incorporated)) : '') + '</span></div></li>';
+      (r.incorporated ? 'Incorporated ' + esc(date(r.incorporated)) : '') +
+      (r.capital ? ' · Paid-up ' + esc(money(r.capital)) : '') + '</span></div></li>';
   }
 
   function panel(title, text, action) {

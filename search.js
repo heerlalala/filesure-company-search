@@ -149,6 +149,9 @@
     });
     if (!query) return { results: [], total: pool.length, query: query };
     var qToks = tokens(query, false);
+    if (compact(query).length < 2) return { results: [], total: 0, query: query, kind: 'short' };
+    if (qToks.length && qToks.every(function (t) { return STOP[t]; }))
+      return { results: [], total: 0, query: query, kind: 'generic' };
     var qCompact = compact(query).toUpperCase();
     var looksLikeCin = /^[A-Z0-9]{5,}$/.test(qCompact) && /\d/.test(qCompact);
     var scored = [];
@@ -163,14 +166,18 @@
         else if (looksLikeCin && similarity(qCompact, cin) >= 0.85) cinS = similarity(qCompact, cin) * 0.9;
       }
       var best = Math.max(nameS, oldS, cinS);
-      var reason = cinS >= nameS && cinS >= oldS && cinS > 0 ? 'Company number'
-        : oldS > nameS ? 'Old name' : 'Company name';
+      var reason = cinS >= nameS && cinS >= oldS && cinS > 0 ? (cinS >= 1 ? 'CIN exact match' : 'CIN match')
+        : oldS > nameS ? 'Previous name' : nameS >= 1 ? 'Exact name match'
+        : nameS >= 0.9 ? 'Company name' : 'Similar spelling';
       if (best >= 0.52) scored.push({ record: r, score: best, reason: reason, nameScore: nameS, oldScore: oldS, cinScore: cinS });
     });
     scored.sort(function (a, b) {
       return b.score - a.score || a.record.name.localeCompare(b.record.name);
     });
-    return { results: scored.slice(0, 50), total: scored.length, query: query };
+    var kind = qCompact.length < 2 ? 'short'
+      : qToks.every(function (t) { return STOP[t]; }) ? 'generic'
+      : looksLikeCin ? 'cin' : 'name';
+    return { results: scored.slice(0, 50), total: scored.length, query: query, kind: kind };
   }
 
   function similar(records, record, limit) {
@@ -181,7 +188,7 @@
         var shared = baseToks.filter(function (w) { return rt.indexOf(w) !== -1; }).length;
         var score = shared / Math.max(baseToks.length, rt.length, 1);
         if (r.oldName && compact(r.oldName) === compact(record.name)) score = 1;
-        return { record: r, score: score };
+        return { record: r, score: score, namesake: compact(r.name) === compact(record.name) };
       })
       .filter(function (x) { return x.score >= 0.34; })
       .sort(function (a, b) { return b.score - a.score; })
